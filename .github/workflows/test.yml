@@ -1,19 +1,14 @@
----
 name: test
 
+# ci-check only: run on every push in the fork, with the Go version from
+# go.mod, without coveralls (no token in the fork)
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
-  pull_request:
-    branches:
-      - main
 
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os:
           - ubuntu-22.04
@@ -29,20 +24,10 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5
         with:
-          go-version: '1.22'
-
-      - name: Lint
-        if: ${{ matrix.os == 'ubuntu-20.04' }}
-        run: make lint
+          go-version-file: go.mod
 
       - name: Test
         run: make test
-
-      - name: Publish coverage to coveralls.io
-        uses: shogo82148/actions-goveralls@e6875f831db61e6abffbd8df91a2eb6cd24b46c9 # v1
-        if: ${{ matrix.os == 'ubuntu-22.04' }}
-        with:
-          path-to-profile: coverage.out
 
       - name: Build
         run: make build
